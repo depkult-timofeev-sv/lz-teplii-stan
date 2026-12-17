@@ -118,6 +118,7 @@
                         <th data-sort="name">Название</th>
                         <th data-sort="type">Тип</th>
                         <th data-sort="status">Статус</th>
+			<th data-sort="mol">МОЛ</th>
                     </tr>
                 </thead>
                 <tbody id="tbody"></tbody>
@@ -291,7 +292,7 @@ function renderTable() {
     tbody.innerHTML = '';
     pageItems.forEach(function(o) {
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td>';
+        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td><td>' + o.mol + '</td>';
         tr.addEventListener('click', function() {
             document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
             tr.classList.add('active');
@@ -380,6 +381,31 @@ window.openLightbox = function(src) {
 
 allObjects.forEach(function(o) {
     o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 240 });
+});
+
+var sortField = null;
+var sortAsc = true;
+
+document.querySelectorAll('thead th').forEach(function(th) {
+    th.addEventListener('click', function() {
+        var field = th.getAttribute('data-sort');
+        if (!field) return;
+        if (sortField === field) {
+            sortAsc = !sortAsc;
+        } else {
+            sortField = field;
+            sortAsc = true;
+        }
+        filtered.sort(function(a, b) {
+            var va = (a[field] || '').toString().toLowerCase();
+            var vb = (b[field] || '').toString().toLowerCase();
+            if (va < vb) return sortAsc ? -1 : 1;
+            if (va > vb) return sortAsc ? 1 : -1;
+            return 0;
+        });
+        currentPage = 1;
+        renderTable();
+    });
 });
 
 applyFilters();
