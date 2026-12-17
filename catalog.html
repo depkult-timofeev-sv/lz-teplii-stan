@@ -107,6 +107,7 @@
                 <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
                 <select id="typeFilter"><option value="">Все типы</option></select>
                 <select id="statusFilter"><option value="">Все статусы</option></select>
+		<select id="molFilter"><option value="">Все МОЛ</option></select>
             </div>
             <div class="counter" id="counter"></div>
         </div>
@@ -118,7 +119,6 @@
                         <th data-sort="name">Название</th>
                         <th data-sort="type">Тип</th>
                         <th data-sort="status">Статус</th>
-			<th data-sort="mol">МОЛ</th>
                     </tr>
                 </thead>
                 <tbody id="tbody"></tbody>
@@ -242,11 +242,15 @@ var nextBtn = document.getElementById('nextBtn');
 var sidebar = document.getElementById('sidebar');
 var mobileToggle = document.getElementById('mobileToggle');
 var closeCatalog = document.getElementById('closeCatalog');
+var molFilter = document.getElementById('molFilter');
 
 var types = Array.from(new Set(allObjects.map(function(o) { return o.type; }).filter(Boolean))).sort();
 var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; }).filter(Boolean))).sort();
 types.forEach(function(t) { var opt = document.createElement('option'); opt.value = t; opt.textContent = t; typeSelect.appendChild(opt); });
 statuses.forEach(function(s) { var opt = document.createElement('option'); opt.value = s; opt.textContent = s; statusSelect.appendChild(opt); });
+
+var mols = Array.from(new Set(allObjects.map(function(o) { return o.mol; }).filter(Boolean))).sort();
+mols.forEach(function(m) { var opt = document.createElement('option'); opt.value = m; opt.textContent = m; molFilter.appendChild(opt); });
 
 var currentPage = 1;
 var pageSize = 50;
@@ -256,9 +260,11 @@ function applyFilters() {
     var q = searchInput.value.toLowerCase().trim();
     var type = typeSelect.value;
     var status = statusSelect.value;
+    var mol = molFilter.value;
     filtered = allObjects.filter(function(o) {
         if (type && o.type !== type) return false;
         if (status && o.status !== status) return false;
+        if (mol && o.mol !== mol) return false;
         if (q && !o.search.toLowerCase().includes(q) && !o.name.toLowerCase().includes(q) && !o.inv.toLowerCase().includes(q)) return false;
         return true;
     });
@@ -292,7 +298,7 @@ function renderTable() {
     tbody.innerHTML = '';
     pageItems.forEach(function(o) {
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td><td>' + o.mol + '</td>';
+        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td><td>' + '</td>';
         tr.addEventListener('click', function() {
             document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
             tr.classList.add('active');
@@ -324,6 +330,7 @@ nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.lengt
 searchInput.addEventListener('input', applyFilters);
 typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
+molFilter.addEventListener('change', applyFilters);
 
 mobileToggle.addEventListener('click', function() {
     sidebar.classList.add('open');
