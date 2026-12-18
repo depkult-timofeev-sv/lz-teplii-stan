@@ -256,7 +256,13 @@ function addLayerToMap(json, layerName, typeName) {
                 name: p['Основное средство'] || '',
                 type: p['Тип'] || typeName || '',
                 status: p['Статус'] || 'Функционирует',
-                account: String(p['Счёт'] || '').trim(),
+                account: (function() {
+    var key = Object.keys(p).find(function(k) {
+        return k.toLowerCase().replace(/ё/g, 'е') === 'счет';
+    });
+    return key ? String(p[key] || '').trim() : '';
+})(),
+
                 mol: String(p['МОЛ'] || '').trim(),
                 photo: p['Фото'] || '',
                 photo2: p['Фото 2'] || '',
