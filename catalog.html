@@ -258,14 +258,30 @@ var mobileToggle = document.getElementById('mobileToggle');
 var closeCatalog = document.getElementById('closeCatalog');
 var molFilter = document.getElementById('molFilter');
 
-var types = Array.from(new Set(allObjects.map(function(o) { return o.type; }).filter(Boolean))).sort();
-var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; }).filter(Boolean))).sort();
-types.forEach(function(t) { var opt = document.createElement('option'); opt.value = t; opt.textContent = t; typeSelect.appendChild(opt); });
-statuses.forEach(function(s) { var opt = document.createElement('option'); opt.value = s; opt.textContent = s; statusSelect.appendChild(opt); });
+function fillSelect(select, values, placeholder) {
+    select.innerHTML = '<option value="">' + placeholder + '</option>';
+    values.forEach(function(v) {
+        var opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+    });
+}
 
-var mols = Array.from(new Set(allObjects.map(function(o) { return o.mol; }).filter(Boolean))).sort();
-mols.forEach(function(m) { var opt = document.createElement('option'); opt.value = m; opt.textContent = m; molFilter.appendChild(opt); });
+function getTypesFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.type; }).filter(Boolean))).sort();
+}
+function getStatusesFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.status; }).filter(Boolean))).sort();
+}
+function getMolsFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.mol; }).filter(Boolean))).sort();
+}
 
+// Первичное заполнение
+fillSelect(typeSelect, getTypesFor(allObjects), 'Все типы');
+fillSelect(statusSelect, getStatusesFor(allObjects), 'Все статусы');
+fillSelect(molFilter, getMolsFor(allObjects), 'Все МОЛ');
 var currentPage = 1;
 var pageSize = 50;
 var filtered = allObjects.slice();
@@ -275,6 +291,33 @@ function applyFilters() {
     var type = typeSelect.value;
     var status = statusSelect.value;
     var mol = molFilter.value;
+
+    // Пулы для зависимых фильтров
+    var poolForTypes = mol ? allObjects.filter(function(o) { return o.mol === mol; }) : allObjects;
+    var poolForStatuses = mol ? poolForTypes : allObjects;
+
+    // Пересобираем списки типов и статусов
+    var currentType = typeSelect.value;
+    var currentStatus = statusSelect.value;
+    fillSelect(typeSelect, getTypesFor(poolForTypes), 'Все типы');
+    fillSelect(statusSelect, getStatusesFor(poolForStatuses), 'Все статусы');
+
+    // Если выбранный тип/статус больше не существует в новом пуле — сбрасываем
+    if (currentType && getTypesFor(poolForTypes).indexOf(currentType) === -1) {
+        typeSelect.value = '';
+    } else if (currentType) {
+        typeSelect.value = currentType;
+    }
+    if (currentStatus && getStatusesFor(poolForStatuses).indexOf(currentStatus) === -1) {
+        statusSelect.value = '';
+    } else if (currentStatus) {
+        statusSelect.value = currentStatus;
+    }
+
+    // Сама фильтрация
+    type = typeSelect.value;
+    status = statusSelect.value;
+
     filtered = allObjects.filter(function(o) {
         if (type && o.type !== type) return false;
         if (status && o.status !== status) return false;
@@ -282,11 +325,11 @@ function applyFilters() {
         if (q && !o.search.toLowerCase().includes(q) && !o.name.toLowerCase().includes(q) && !o.inv.toLowerCase().includes(q)) return false;
         return true;
     });
+
     currentPage = 1;
     renderTable();
     syncMapWithFilter();
 }
-
 function syncMapWithFilter() {
     allObjects.forEach(function(o) {
         if (o.layer.setStyle) o.layer.setStyle({ opacity: 0, fillOpacity: 0 });
@@ -312,7 +355,7 @@ function renderTable() {
     tbody.innerHTML = '';
     pageItems.forEach(function(o) {
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td><td>' + '</td>';
+        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td>';
         tr.addEventListener('click', function() {
             document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
             tr.classList.add('active');
