@@ -14,11 +14,11 @@
         .app { display: flex; height: 100%; }
 
         .sidebar {
-    width: 48%; min-width: 360px; max-width: 620px;
-    display: flex; flex-direction: column;
-    border-right: 1px solid #e0e0e0; background: #fff;
-    transition: transform 0.25s ease;
-}
+            width: 48%; min-width: 360px; max-width: 620px;
+            display: flex; flex-direction: column;
+            border-right: 1px solid #e0e0e0; background: #fff;
+            transition: transform 0.25s ease;
+        }
         .map-pane { flex: 1; position: relative; }
         #map { position: absolute; inset: 0; }
 
@@ -33,28 +33,28 @@
             border-radius: 6px;
             font-size: 13px;
         }
-       .filters select {
-    width: 100%;
-    padding: 6px 8px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 13px;
-    line-height: 1.25;
-    white-space: normal;
-    overflow: visible;
-    height: auto;
-    min-height: 32px;
-    text-overflow: clip;
-    appearance: none;
-    -webkit-appearance: none;
-    color: #333;
-    -webkit-text-fill-color: #333;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 8px center;
-    background-size: 10px 7px;
-    padding-right: 26px;
-}
+        .filters select {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.25;
+            white-space: normal;
+            overflow: visible;
+            height: auto;
+            min-height: 32px;
+            text-overflow: clip;
+            appearance: none;
+            -webkit-appearance: none;
+            color: #333;
+            -webkit-text-fill-color: #333;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 10px 7px;
+            padding-right: 26px;
+        }
 
         .counter { font-size: 12px; color: #888; margin-top: 4px; }
 
@@ -222,7 +222,11 @@
 <script src="data/_8.js"></script>
 
 <script>
-var map = L.map('map', { zoomControl: true }).fitBounds([[55.625016723369164,37.45779988955024],[55.647497552260475,37.534923611781736]]);
+var map = L.map('map', {
+    zoomControl: true,
+    preferCanvas: true
+}).fitBounds([[55.625016723369164,37.45779988955024],[55.647497552260475,37.534923611781736]]);
+
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 28,
     maxNativeZoom: 19,
@@ -389,13 +393,17 @@ function applyFilters() {
 }
 
 function syncMapWithFilter() {
+    // При Canvas нельзя скрывать точки через _path, поэтому убираем слой с карты
+    // и добавляем обратно только отфильтрованные.
     allObjects.forEach(function(o) {
-        if (o.layer.setStyle) o.layer.setStyle({ opacity: 0, fillOpacity: 0 });
-        if (o.layer._path) o.layer._path.style.pointerEvents = 'none';
+        if (map.hasLayer(o.layer)) {
+            map.removeLayer(o.layer);
+        }
     });
     filtered.forEach(function(o) {
-        if (o.layer.setStyle) o.layer.setStyle({ opacity: 1, fillOpacity: 1 });
-        if (o.layer._path) o.layer._path.style.pointerEvents = 'auto';
+        if (!map.hasLayer(o.layer)) {
+            o.layer.addTo(map);
+        }
     });
     if (filtered.length > 0) {
         var bounds = L.latLngBounds(filtered.map(function(o) { return o.latlng; }));
