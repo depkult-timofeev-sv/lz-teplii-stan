@@ -754,19 +754,23 @@ function renderTable() {
         tr.dataset.id = o.id;
         tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td>';
         tr.addEventListener('click', function() {
-            document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
-            tr.classList.add('active');
-            sidebar.classList.remove('open');
-            map.flyTo(o.latlng, 18, { duration: 0.6 });
-            setTimeout(function() {
-                o.layer.openPopup();
-                var popup = o.layer.getPopup();
-                if (popup) {
-                    var bounds = popup.getBounds();
-                    if (bounds) map.panInsideBounds(bounds, { paddingTopLeft: [20, 20], paddingBottomRight: [20, 20] });
-                }
-            }, 650);
-        });
+    document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
+    tr.classList.add('active');
+
+    sidebar.classList.remove('open');
+    // Возвращаем кнопку на мобильных
+    mobileToggle.style.display = '';
+
+    map.flyTo(o.latlng, 18, { duration: 0.6 });
+    setTimeout(function() {
+        o.layer.openPopup();
+        var popup = o.layer.getPopup();
+        if (popup) {
+            var bounds = popup.getBounds();
+            if (bounds) map.panInsideBounds(bounds, { paddingTopLeft: [20, 20], paddingBottomRight: [20, 20] });
+        }
+    }, 650);
+});
         tbody.appendChild(tr);
     });
 
@@ -814,7 +818,10 @@ mobileToggle.addEventListener('click', function() {
     sidebar.classList.add('open');
     mobileToggle.style.display = 'none';
 });
-closeCatalog.addEventListener('click', function() { sidebar.classList.remove('open'); });
+closeCatalog.addEventListener('click', function() {
+    sidebar.classList.remove('open');
+    mobileToggle.style.display = '';
+});
 
 mapThemeToggle.addEventListener('click', function() {
     document.body.classList.toggle('light-map');
