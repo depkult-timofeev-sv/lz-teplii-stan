@@ -20,7 +20,6 @@
             --text-secondary: #9ca3af;
             --text-muted: #6b7280;
             --danger: #f87171;
-            --radius: 14px;
             --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
@@ -140,32 +139,84 @@
         .search-wrap input:not(:placeholder-shown) + .search-clear { display: block; }
         .search-clear:hover { color: var(--danger); }
 
-        .filters select {
+        /* ========== CUSTOM SELECT ========== */
+        .custom-select { position: relative; }
+        .custom-select-btn {
             width: 100%;
-            padding: 8px 28px 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
             background: var(--bg-glass);
             border: 1px solid var(--border-glass);
             border-radius: 10px;
             font-size: 12.5px;
             color: var(--text-primary);
-            outline: none;
             cursor: pointer;
+            text-align: left;
             transition: all var(--transition);
-            text-overflow: ellipsis;
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 10px center;
+            min-height: 34px;
         }
-        .filters select:hover {
+        .custom-select-btn:hover {
             border-color: rgba(255, 255, 255, 0.25);
-            background-color: rgba(255, 255, 255, 0.09);
+            background: rgba(255, 255, 255, 0.09);
         }
-        .filters select:focus {
+        .custom-select.open .custom-select-btn,
+        .custom-select-btn:focus {
             border-color: var(--accent);
             box-shadow: 0 0 0 3px var(--accent-glow);
+            outline: none;
         }
-        .filters select option { background: #1a221c; color: var(--text-primary); }
+        .custom-select-label {
+            flex: 1;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.35;
+        }
+        .custom-select-arrow {
+            flex-shrink: 0;
+            color: var(--text-secondary);
+            font-size: 11px;
+            transition: transform var(--transition);
+        }
+        .custom-select.open .custom-select-arrow { transform: rotate(180deg); }
+
+        .custom-select-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            z-index: 2000;
+            max-height: 260px;
+            overflow-y: auto;
+            background: rgba(18, 24, 20, 0.98);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(16px);
+            display: none;
+            padding: 4px;
+        }
+        .custom-select.open .custom-select-menu { display: block; }
+
+        .custom-select-option {
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            color: var(--text-primary);
+            cursor: pointer;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.35;
+            transition: background var(--transition);
+        }
+        .custom-select-option:hover { background: rgba(74, 222, 128, 0.12); }
+        .custom-select-option.selected {
+            background: rgba(74, 222, 128, 0.18);
+            color: var(--accent);
+            font-weight: 500;
+        }
 
         .counter {
             font-size: 11px; color: var(--text-muted); margin-top: 8px;
@@ -247,7 +298,6 @@
         .map-pane { flex: 1; position: relative; }
         #map { position: absolute; inset: 0; background: #0a0e0a; }
 
-        /* Тёмный фильтр для OSM-тайлов — работает без API-ключа */
         .leaflet-tile-pane { filter: brightness(0.85) invert(1) hue-rotate(180deg) saturate(0.8); }
         body.light-map .leaflet-tile-pane { filter: none; }
 
@@ -386,7 +436,6 @@
         }
         .leaflet-control-attribution a { color: var(--accent) !important; }
 
-        /* Переключатель темы карты */
         .map-theme-toggle {
             position: absolute;
             top: 16px; right: 16px;
@@ -402,10 +451,7 @@
             transition: all var(--transition);
             display: flex; align-items: center; gap: 6px;
         }
-        .map-theme-toggle:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
+        .map-theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
 
         /* ========== MOBILE TOGGLE ========== */
         .mobile-toggle {
@@ -426,17 +472,16 @@
         .mobile-toggle:active { transform: translateX(-50%) translateY(0); }
 
         /* ========== CUSTOM MARKERS ========== */
-        /* ========== CUSTOM MARKERS ========== */
-.custom-marker {
-    border-radius: 50%;
-    border: 2px solid rgba(255,255,255,0.9);
-    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25), 0 2px 8px rgba(0,0,0,0.5);
-    transition: filter 0.15s ease;
-    cursor: pointer;
-}
-.custom-marker:hover {
-    filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.9)) brightness(1.2);
-}
+        .custom-marker {
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.9);
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25), 0 2px 8px rgba(0,0,0,0.5);
+            transition: filter 0.15s ease;
+            cursor: pointer;
+        }
+        .custom-marker:hover {
+            filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.9)) brightness(1.2);
+        }
 
         /* ========== RESPONSIVE ========== */
         @media (max-width: 800px) {
@@ -476,10 +521,34 @@
                     <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
                     <button type="button" class="search-clear" id="searchClear" title="Очистить поиск">×</button>
                 </div>
-                <select id="typeFilter"><option value="">Все типы</option></select>
-                <select id="statusFilter"><option value="">Все статусы</option></select>
-                <select id="accountFilter"><option value="">Все счета</option></select>
-                <select id="molFilter"><option value="">Все МОЛ</option></select>
+                <div class="custom-select" id="typeFilterWrap">
+                    <button type="button" class="custom-select-btn" id="typeFilterBtn">
+                        <span class="custom-select-label">Все типы</span>
+                        <span class="custom-select-arrow">▾</span>
+                    </button>
+                    <div class="custom-select-menu" id="typeFilterMenu"></div>
+                </div>
+                <div class="custom-select" id="statusFilterWrap">
+                    <button type="button" class="custom-select-btn" id="statusFilterBtn">
+                        <span class="custom-select-label">Все статусы</span>
+                        <span class="custom-select-arrow">▾</span>
+                    </button>
+                    <div class="custom-select-menu" id="statusFilterMenu"></div>
+                </div>
+                <div class="custom-select" id="accountFilterWrap">
+                    <button type="button" class="custom-select-btn" id="accountFilterBtn">
+                        <span class="custom-select-label">Все счета</span>
+                        <span class="custom-select-arrow">▾</span>
+                    </button>
+                    <div class="custom-select-menu" id="accountFilterMenu"></div>
+                </div>
+                <div class="custom-select" id="molFilterWrap">
+                    <button type="button" class="custom-select-btn" id="molFilterBtn">
+                        <span class="custom-select-label">Все МОЛ</span>
+                        <span class="custom-select-arrow">▾</span>
+                    </button>
+                    <div class="custom-select-menu" id="molFilterMenu"></div>
+                </div>
             </div>
             <div class="counter" id="counter"></div>
         </div>
@@ -526,8 +595,6 @@
 <script>
 var map = L.map('map', { zoomControl: true });
 
-// OpenStreetMap — работает без API-ключа.
-// Тёмная эстетика достигается CSS-фильтром на .leaflet-tile-pane
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 28,
     maxNativeZoom: 19,
@@ -621,10 +688,6 @@ addLayerToMap(json__6, 'layer__6', 'МАФ');
 addLayerToMap(json__7, 'layer__7', 'Мебель и интерьер');
 addLayerToMap(json__8, 'layer__8', 'Оборудование и инвентарь');
 
-var typeSelect = document.getElementById('typeFilter');
-var statusSelect = document.getElementById('statusFilter');
-var accountFilter = document.getElementById('accountFilter');
-var molFilter = document.getElementById('molFilter');
 var searchInput = document.getElementById('searchInput');
 var searchClear = document.getElementById('searchClear');
 var tbody = document.getElementById('tbody');
@@ -638,17 +701,87 @@ var closeCatalog = document.getElementById('closeCatalog');
 var tableWrap = document.getElementById('tableWrap');
 var mapThemeToggle = document.getElementById('mapThemeToggle');
 
-function fillSelect(select, values, placeholder) {
-    var current = select.value;
-    select.innerHTML = '<option value="">' + placeholder + '</option>';
-    values.forEach(function(v) {
-        var opt = document.createElement('option');
-        opt.value = v;
-        opt.textContent = v;
-        select.appendChild(opt);
+/* ========== CUSTOM SELECT LOGIC ========== */
+var selectMap = {
+    typeSelect: { wrap: document.getElementById('typeFilterWrap'), btn: document.getElementById('typeFilterBtn'), menu: document.getElementById('typeFilterMenu'), label: document.querySelector('#typeFilterBtn .custom-select-label') },
+    statusSelect: { wrap: document.getElementById('statusFilterWrap'), btn: document.getElementById('statusFilterBtn'), menu: document.getElementById('statusFilterMenu'), label: document.querySelector('#statusFilterBtn .custom-select-label') },
+    accountFilter: { wrap: document.getElementById('accountFilterWrap'), btn: document.getElementById('accountFilterBtn'), menu: document.getElementById('accountFilterMenu'), label: document.querySelector('#accountFilterBtn .custom-select-label') },
+    molFilter: { wrap: document.getElementById('molFilterWrap'), btn: document.getElementById('molFilterBtn'), menu: document.getElementById('molFilterMenu'), label: document.querySelector('#molFilterBtn .custom-select-label') }
+};
+
+function makeSelectProxy(cfg) {
+    return {
+        _value: '',
+        _options: [],
+        _onChange: null,
+        get value() { return this._value; },
+        set value(v) { this._value = v; updateCustomSelect(this, cfg); },
+        get options() { return this._options; },
+        set options(v) { this._options = v; },
+        get selectedIndex() { return this._options.findIndex(o => o.value === this._value); },
+        title: ''
+    };
+}
+
+var typeSelect = makeSelectProxy(selectMap.typeSelect);
+var statusSelect = makeSelectProxy(selectMap.statusSelect);
+var accountFilter = makeSelectProxy(selectMap.accountFilter);
+var molFilter = makeSelectProxy(selectMap.molFilter);
+
+function updateCustomSelect(proxy, cfg) {
+    var selectedOpt = proxy._options.find(o => o.value === proxy._value);
+    cfg.label.textContent = selectedOpt ? selectedOpt.textContent : '—';
+    cfg.menu.innerHTML = '';
+    proxy._options.forEach(function(opt) {
+        var div = document.createElement('div');
+        div.className = 'custom-select-option' + (opt.value === proxy._value ? ' selected' : '');
+        div.textContent = opt.textContent;
+        div.addEventListener('click', function(e) {
+            e.stopPropagation();
+            proxy._value = opt.value;
+            cfg.wrap.classList.remove('open');
+            updateCustomSelect(proxy, cfg);
+            if (proxy._onChange) proxy._onChange();
+        });
+        cfg.menu.appendChild(div);
     });
-    if (current && values.indexOf(current) !== -1) select.value = current;
-    select.title = select.value ? select.options[select.selectedIndex].textContent : '';
+}
+
+function initCustomSelect(proxy, cfg) {
+    cfg.btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        Object.values(selectMap).forEach(function(other) {
+            if (other.wrap !== cfg.wrap) other.wrap.classList.remove('open');
+        });
+        cfg.wrap.classList.toggle('open');
+    });
+}
+
+document.addEventListener('click', function() {
+    Object.values(selectMap).forEach(function(cfg) { cfg.wrap.classList.remove('open'); });
+});
+
+initCustomSelect(typeSelect, selectMap.typeSelect);
+initCustomSelect(statusSelect, selectMap.statusSelect);
+initCustomSelect(accountFilter, selectMap.accountFilter);
+initCustomSelect(molFilter, selectMap.molFilter);
+
+function fillSelect(proxy, values, placeholder) {
+    var current = proxy.value;
+    var opts = [{ value: '', textContent: placeholder }];
+    values.forEach(function(v) { opts.push({ value: v, textContent: v }); });
+    proxy._options = opts;
+    if (current && values.indexOf(current) !== -1) {
+        proxy._value = current;
+    } else {
+        proxy._value = '';
+    }
+    var cfg = null;
+    if (proxy === typeSelect) cfg = selectMap.typeSelect;
+    else if (proxy === statusSelect) cfg = selectMap.statusSelect;
+    else if (proxy === accountFilter) cfg = selectMap.accountFilter;
+    else if (proxy === molFilter) cfg = selectMap.molFilter;
+    if (cfg) updateCustomSelect(proxy, cfg);
 }
 
 function getTypesFor(pool) {
@@ -754,23 +887,22 @@ function renderTable() {
         tr.dataset.id = o.id;
         tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td>';
         tr.addEventListener('click', function() {
-    document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
-    tr.classList.add('active');
+            document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
+            tr.classList.add('active');
 
-    sidebar.classList.remove('open');
-    // Возвращаем кнопку на мобильных
-    mobileToggle.style.display = '';
+            sidebar.classList.remove('open');
+            mobileToggle.style.display = '';
 
-    map.flyTo(o.latlng, 18, { duration: 0.6 });
-    setTimeout(function() {
-        o.layer.openPopup();
-        var popup = o.layer.getPopup();
-        if (popup) {
-            var bounds = popup.getBounds();
-            if (bounds) map.panInsideBounds(bounds, { paddingTopLeft: [20, 20], paddingBottomRight: [20, 20] });
-        }
-    }, 650);
-});
+            map.flyTo(o.latlng, 18, { duration: 0.6 });
+            setTimeout(function() {
+                o.layer.openPopup();
+                var popup = o.layer.getPopup();
+                if (popup) {
+                    var bounds = popup.getBounds();
+                    if (bounds) map.panInsideBounds(bounds, { paddingTopLeft: [20, 20], paddingBottomRight: [20, 20] });
+                }
+            }, 650);
+        });
         tbody.appendChild(tr);
     });
 
@@ -809,10 +941,11 @@ searchClear.addEventListener('click', function() {
     searchClear.style.display = 'none';
     applyFilters();
 });
-typeSelect.addEventListener('change', applyFilters);
-statusSelect.addEventListener('change', applyFilters);
-accountFilter.addEventListener('change', function() { updateCascade(); applyFilters(); });
-molFilter.addEventListener('change', function() { updateCascade(); applyFilters(); });
+
+typeSelect._onChange = applyFilters;
+statusSelect._onChange = applyFilters;
+accountFilter._onChange = function() { updateCascade(); applyFilters(); };
+molFilter._onChange = function() { updateCascade(); applyFilters(); };
 
 mobileToggle.addEventListener('click', function() {
     sidebar.classList.add('open');
@@ -821,6 +954,13 @@ mobileToggle.addEventListener('click', function() {
 closeCatalog.addEventListener('click', function() {
     sidebar.classList.remove('open');
     mobileToggle.style.display = '';
+});
+
+map.on('click', function() {
+    if (sidebar.classList.contains('open')) {
+        sidebar.classList.remove('open');
+        mobileToggle.style.display = '';
+    }
 });
 
 mapThemeToggle.addEventListener('click', function() {
